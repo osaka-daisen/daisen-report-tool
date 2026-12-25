@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#1f6f5c">
 <title>顧客状況報告書ツール（営業→総務）｜大泉衛生</title>
+<script src="https://osaka-daisen.github.io/daisen-tools/doclog.js" data-tool="顧客状況報告書"></script>
 <style>
   :root{
     --ink:#1a1a1a; --sub:#5b6470; --line:#d9dee5; --line2:#eef1f5;
@@ -1189,7 +1190,14 @@ $("mapFile").addEventListener("change", function(){
 
 $("btnSave").addEventListener("click", ()=>{ doSave(readForm()); });
 $("btnPreview").addEventListener("click", ()=>{ openPreview(readForm()); });
-$("btnPrint").addEventListener("click", ()=>{ renderPrint(readForm()); window.print(); });
+$("btnPrint").addEventListener("click", ()=>{ const o=readForm(); renderPrint(o); doPrintWithLog(o); });
+/** PDFの名前を「顧客状況報告書_現場名_日付」にし、共有の作成履歴にも残す */
+function doPrintWithLog(o){
+  const client = (o && o.genba) || "";
+  if(!window.DocLog){ window.print(); return; }
+  DocLog.printAs(DocLog.fileName("顧客状況報告書", client, ""),
+                 { type:"顧客状況報告書", client: client });
+}
 $("btnClear").addEventListener("click", ()=>{ if(confirm("入力内容をクリアしますか？")) clearForm(true); });
 $("btnNew").addEventListener("click", ()=>{ clearForm(false); window.scrollTo({top:0,behavior:"smooth"}); });
 $("btnSend").addEventListener("click", async ()=>{
@@ -1205,7 +1213,7 @@ $("histList").addEventListener("click", e=>{
   const act=b.dataset.act, id=b.dataset.id;
   const list=load(); const o=list.find(x=>x.__id===id); if(!o) return;
   if(act==="edit"){ writeForm(o); window.scrollTo({top:0,behavior:"smooth"}); }
-  if(act==="print"){ renderPrint(o); window.print(); }
+  if(act==="print"){ renderPrint(o); doPrintWithLog(o); }
   if(act==="preview"){ openPreview(o); }
   if(act==="copy"){ const c=JSON.parse(JSON.stringify(o)); delete c.__id; delete c.__sent; c.hokokubi=todayStr(); writeForm(c); toast("複製しました（保存で新規登録）"); window.scrollTo({top:0,behavior:"smooth"}); }
   if(act==="del"){ if(confirm("この報告書を削除しますか？")){ saveAll(list.filter(x=>x.__id!==id)); renderHist(); toast("削除しました"); } }
